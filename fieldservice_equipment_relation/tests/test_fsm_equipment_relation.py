@@ -59,6 +59,57 @@ class TestFSMEquipmentRelation(TransactionCase):
             ],
         )
 
+    def test_display_values_follow_current_equipment_and_view(self):
+        relation = self.Relation.create(
+            {
+                "equipment_id": self.equipment.id,
+                "related_equipment_id": self.related_equipment.id,
+                "relation_type_id": self.relation_type.id,
+            }
+        )
+        cases = [
+            (
+                self.equipment,
+                "direct",
+                self.equipment,
+                "Provides",
+                self.related_equipment,
+            ),
+            (
+                self.equipment,
+                "inverse",
+                self.related_equipment,
+                "Provided by",
+                self.equipment,
+            ),
+            (
+                self.related_equipment,
+                "direct",
+                self.related_equipment,
+                "Provided by",
+                self.equipment,
+            ),
+            (
+                self.related_equipment,
+                "inverse",
+                self.equipment,
+                "Provides",
+                self.related_equipment,
+            ),
+        ]
+        for current_equipment, direction, source, label, target in cases:
+            with self.subTest(
+                current_equipment=current_equipment.name,
+                direction=direction,
+            ):
+                displayed = relation.with_context(
+                    current_equipment_id=current_equipment.id,
+                    relation_direction=direction,
+                )
+                self.assertEqual(displayed.display_source_equipment_id, source)
+                self.assertEqual(displayed.display_relation_name, label)
+                self.assertEqual(displayed.display_target_equipment_id, target)
+
     def test_create_relation_from_inverse_side(self):
         self.related_equipment.write(
             {
@@ -143,21 +194,29 @@ class TestFSMEquipmentRelation(TransactionCase):
         direct_field, inverse_field = relation_fields
         self.assertEqual(
             direct_field.get("context"),
-            "{'relation_direction': 'direct'}",
+            "{'relation_direction': 'direct', 'current_equipment_id': id}",
         )
         self.assertEqual(
             inverse_field.get("context"),
-            "{'relation_direction': 'inverse'}",
+            "{'relation_direction': 'inverse', 'current_equipment_id': id}",
         )
         direct_columns = direct_field.xpath("./list/field/@name")[:3]
         inverse_columns = inverse_field.xpath("./list/field/@name")[:3]
         self.assertEqual(
             direct_columns,
-            ["equipment_id", "relation_type_id", "related_equipment_id"],
+            [
+                "display_source_equipment_id",
+                "display_relation_name",
+                "display_target_equipment_id",
+            ],
         )
         self.assertEqual(
             inverse_columns,
-            ["related_equipment_id", "inverse_relation_name", "equipment_id"],
+            [
+                "display_source_equipment_id",
+                "display_relation_name",
+                "display_target_equipment_id",
+            ],
         )
         self.assertFalse(arch.xpath("//field[@name='display_relation_sentence']"))
         sections = arch.xpath("//div[hasclass('o_fsm_equipment_relation_section')]")

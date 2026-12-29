@@ -33,13 +33,19 @@
                         <field
                             name="all_relation_ids"
                             nolabel="1"
-                            context="{'relation_direction': 'direct'}"
+                            context="{'relation_direction': 'direct', 'current_equipment_id': id}"
                         >
                             <list create="false" edit="false" delete="false">
-                                <field name="equipment_id" string="Équipement" />
-                                <field name="relation_type_id" string="Type de lien" />
                                 <field
-                                    name="related_equipment_id"
+                                    name="display_source_equipment_id"
+                                    string="Équipement"
+                                />
+                                <field
+                                    name="display_relation_name"
+                                    string="Type de lien"
+                                />
+                                <field
+                                    name="display_target_equipment_id"
                                     string="Équipement lié"
                                 />
                                 <field name="date_start" />
@@ -64,18 +70,21 @@
                         <field
                             name="all_relation_ids"
                             nolabel="1"
-                            context="{'relation_direction': 'inverse'}"
+                            context="{'relation_direction': 'inverse', 'current_equipment_id': id}"
                         >
                             <list create="false" edit="false" delete="false">
                                 <field
-                                    name="related_equipment_id"
+                                    name="display_source_equipment_id"
                                     string="Équipement lié"
                                 />
                                 <field
-                                    name="inverse_relation_name"
+                                    name="display_relation_name"
                                     string="Type de lien inverse"
                                 />
-                                <field name="equipment_id" string="Équipement" />
+                                <field
+                                    name="display_target_equipment_id"
+                                    string="Équipement"
+                                />
                                 <field name="date_start" />
                                 <field name="date_end" />
                                 <field name="active" />

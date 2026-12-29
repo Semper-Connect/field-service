@@ -71,12 +71,13 @@ A relation contains:
 - optional notes.
 
 Both **Direct Relations** and **Inverse Relations** show every relation
-of the current equipment. **Direct Relations** shows source equipment,
-the direct relation type name, and related equipment. **Inverse
-Relations** shows related equipment, the inverse relation type name, and
-source equipment. Use **Add Direct Relation** or **Add Inverse
-Relation** to create a relation in the corresponding direction. Only one
-record is stored in the database.
+of the current equipment from its point of view. The direct list starts
+with the current equipment and ends with the other equipment. The
+inverse list reverses that order. Relation labels use the direct or
+inverse name according to the current equipment position and the
+selected list. Use **Add Direct Relation** or **Add Inverse Relation**
+to create a relation in the corresponding direction. Only one record is
+stored in the database.
 
 The standard ``parent_id`` / ``child_ids`` hierarchy remains available
 for containment. Use this module for functional, technical, or lifecycle

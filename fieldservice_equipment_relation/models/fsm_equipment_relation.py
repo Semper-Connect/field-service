@@ -45,6 +45,66 @@ class FSMEquipmentRelation(models.Model):
         store=True,
         readonly=True,
     )
+    display_source_equipment_id = fields.Many2one(
+        "fsm.equipment",
+        string="Source Equipment",
+        compute="_compute_display_values",
+        readonly=True,
+    )
+    display_relation_name = fields.Char(
+        string="Relation",
+        compute="_compute_display_values",
+        readonly=True,
+    )
+    display_target_equipment_id = fields.Many2one(
+        "fsm.equipment",
+        string="Target Equipment",
+        compute="_compute_display_values",
+        readonly=True,
+    )
+
+    @api.depends(
+        "equipment_id",
+        "related_equipment_id",
+        "relation_type_id",
+        "relation_type_id.name",
+        "relation_type_id.inverse_name",
+    )
+    @api.depends_context("current_equipment_id", "relation_direction")
+    def _compute_display_values(self):
+        current_equipment_id = self.env.context.get("current_equipment_id")
+        inverse_view = self.env.context.get("relation_direction") == "inverse"
+        for record in self:
+            current_is_source = current_equipment_id == record.equipment_id.id
+            if inverse_view:
+                record.display_source_equipment_id = (
+                    record.related_equipment_id
+                    if current_is_source
+                    else record.equipment_id
+                )
+                record.display_target_equipment_id = (
+                    record.equipment_id
+                    if current_is_source
+                    else record.related_equipment_id
+                )
+                use_inverse_name = current_is_source
+            else:
+                record.display_source_equipment_id = (
+                    record.equipment_id
+                    if current_is_source
+                    else record.related_equipment_id
+                )
+                record.display_target_equipment_id = (
+                    record.related_equipment_id
+                    if current_is_source
+                    else record.equipment_id
+                )
+                use_inverse_name = not current_is_source
+            record.display_relation_name = (
+                record.relation_type_id.inverse_name
+                if use_inverse_name
+                else record.relation_type_id.name
+            )
 
     _sql_constraints = [
         (
