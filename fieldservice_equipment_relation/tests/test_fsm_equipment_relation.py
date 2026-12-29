@@ -36,8 +36,10 @@ class TestFSMEquipmentRelation(TransactionCase):
         self.assertEqual(self.related_equipment.relation_count, 1)
         self.assertEqual(self.equipment.relation_ids, relation)
         self.assertEqual(self.related_equipment.inverse_relation_ids, relation)
-        self.assertEqual(self.equipment.all_relation_ids, relation)
-        self.assertEqual(self.related_equipment.all_relation_ids, relation)
+        self.assertEqual(self.equipment.direct_relation_view_ids, relation)
+        self.assertEqual(self.equipment.inverse_relation_view_ids, relation)
+        self.assertEqual(self.related_equipment.direct_relation_view_ids, relation)
+        self.assertEqual(self.related_equipment.inverse_relation_view_ids, relation)
         self.assertEqual(relation.relation_name, "Provides")
         self.assertEqual(relation.inverse_relation_name, "Provided by")
         self.assertEqual(
@@ -189,9 +191,10 @@ class TestFSMEquipmentRelation(TransactionCase):
             "fieldservice_equipment_relation.fsm_equipment_form_view_relation"
         )
         arch = etree.fromstring(view.get_combined_arch())
-        relation_fields = arch.xpath("//field[@name='all_relation_ids']")
-        self.assertEqual(len(relation_fields), 2)
-        direct_field, inverse_field = relation_fields
+        direct_field = arch.xpath("//field[@name='direct_relation_view_ids']")[0]
+        inverse_field = arch.xpath("//field[@name='inverse_relation_view_ids']")[0]
+        self.assertNotEqual(direct_field.get("name"), inverse_field.get("name"))
+        self.assertFalse(arch.xpath("//field[@name='all_relation_ids']"))
         self.assertEqual(
             direct_field.get("context"),
             "{'relation_direction': 'direct', 'current_equipment_id': id}",

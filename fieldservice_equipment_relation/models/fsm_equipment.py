@@ -15,18 +15,26 @@ class FSMEquipment(models.Model):
         "related_equipment_id",
         string="Inverse Relations",
     )
-    all_relation_ids = fields.One2many(
+    direct_relation_view_ids = fields.One2many(
         "fsm.equipment.relation",
-        compute="_compute_all_relation_ids",
-        string="All Relations",
+        compute="_compute_relation_view_ids",
+        string="Direct Relation View",
+        readonly=True,
+    )
+    inverse_relation_view_ids = fields.One2many(
+        "fsm.equipment.relation",
+        compute="_compute_relation_view_ids",
+        string="Inverse Relation View",
         readonly=True,
     )
     relation_count = fields.Integer(compute="_compute_relation_count")
 
     @api.depends("relation_ids", "inverse_relation_ids")
-    def _compute_all_relation_ids(self):
+    def _compute_relation_view_ids(self):
         for record in self:
-            record.all_relation_ids = record.relation_ids | record.inverse_relation_ids
+            relations = record.relation_ids | record.inverse_relation_ids
+            record.direct_relation_view_ids = relations
+            record.inverse_relation_view_ids = relations
 
     def action_create_direct_relation(self):
         return self._action_create_relation("direct")

@@ -31,7 +31,7 @@
                             />
                         </div>
                         <field
-                            name="all_relation_ids"
+                            name="direct_relation_view_ids"
                             nolabel="1"
                             context="{'relation_direction': 'direct', 'current_equipment_id': id}"
                         >
@@ -68,7 +68,7 @@
                             />
                         </div>
                         <field
-                            name="all_relation_ids"
+                            name="inverse_relation_view_ids"
                             nolabel="1"
                             context="{'relation_direction': 'inverse', 'current_equipment_id': id}"
                         >
